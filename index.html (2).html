@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bellmont High School · Homework Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+/* ─── Reset & Base ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; scroll-behavior: smooth; }
+
+:root {
+  /* Warm ivory + deep teal palette */
+  --bg:        #f7f4ee;
+  --bg2:       #efeadf;
+  --surface:   #ffffff;
+  --border:    #e0d9cc;
+  --border2:   #c9c0b0;
+
+  --ink:       #1c1a16;
+  --ink2:      #4a4640;
+  --ink3:      #8a8278;
+
+  --teal:      #1a5f5a;
+  --teal-l:    #2a7a74;
+  --teal-x:    #e4f0ef;
+
+  --amber:     #c17f24;
+  --amber-l:   #f5e6cc;
+
+  --rose:      #c0392b;
+  --rose-l:    #fce8e6;
+
+  --sage:      #5a8a5f;
+  --sage-l:    #e6f0e7;
+
+  --blue:      #2e5fa3;
+  --blue-l:    #e6edf8;
+
+  --radius-sm: 8px;
+  --radius:    14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.07);
+  --shadow:    0 4px 20px rgba(0,0,0,0.09);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.14);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════════════ */
+#loginScreen {
+  position: fixed; inset: 0; z-index: 999;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--teal);
+  overflow: hidden;
+  transition: opacity .55s ease, transform .55s ease;
+}
+#loginScreen.gone { opacity: 0; transform: scale(1.03); pointer-events: none; }
+
+/* Decorative background circles */
+#loginScreen::before,
+#loginScreen::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  opacity: .12;
+  background: #fff;
+}
+#loginScreen::before { width: 520px; height: 520px; bottom: -160px; right: -120px; }
+#loginScreen::after  { width: 300px; height: 300px; top: -80px; left: -60px; }
+
+.login-wrap {
+  position: relative; z-index: 2;
+  width: 420px; max-width: 94vw;
+  animation: fadeUp .6s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.login-header {
+  text-align: center; margin-bottom: 32px;
+}
+.school-seal {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  border: 3px solid rgba(255,255,255,0.5);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 18px;
+  font-size: 2.6rem;
+  box-shadow: 0 0 0 8px rgba(255,255,255,0.08);
+}
+.login-header h1 {
+  font-family: 'Lora', serif;
+  font-size: 1.65rem;
+  color: #fff;
+  line-height: 1.2;
+}
+.login-header p {
+  color: rgba(255,255,255,0.65);
+  font-size: .78rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-top: 5px;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 36px 32px;
+  box-shadow: var(--shadow-lg);
+}
+.login-card h2 {
+  font-size: 1rem; font-weight: 600;
+  color: var(--ink2); margin-bottom: 22px;
+  display: flex; align-items: center; gap: 8px;
+}
+.login-card h2::before {
+  content: '';
+  display: inline-block; width: 4px; height: 18px;
+  background: var(--teal); border-radius: 2px;
+}
+
+.field { margin-bottom: 16px; }
+.field label {
+  display: block;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 6px;
+}
+.field input {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .9rem;
+  color: var(--ink);
+  background: var(--bg);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(26,95,90,.12);
+  background: #fff;
+}
+
+.btn-primary {
+  width: 100%; padding: 13px;
+  background: var(--teal);
+  border: none; border-radius: var(--radius-sm);
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .92rem; font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, transform .15s, box-shadow .2s;
+  margin-top: 4px;
+  box-shadow: 0 4px 16px rgba(26,95,90,.3);
+}
+.btn-primary:hover { background: var(--teal-l); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,95,90,.35); }
+.btn-primary:active { transform: translateY(0); }
+
+.hint-box {
+  margin-top: 18px;
+  background: var(--teal-x);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-size: .75rem;
+  color: var(--teal);
+  line-height: 1.6;
+}
+.hint-box strong { font-weight: 700; }
+
+.login-err {
+  margin-top: 10px;
+  min-height: 16px;
+  font-size: .78rem;
+  color: var(--rose);
+  text-align: center;
+  font-weight: 500;
+}
+
+/* ═══════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════ */
+#app { display: none; min-height: 100vh; }
+#app.on { display: flex; flex-direction: column; }
+
+/* ── Topbar ── */
+.topbar {
+  height: 62px;
+  background: var(--teal);
+  display: flex; align-items: center;
+  padding: 0 24px; gap: 14px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,.15);
+}
+.topbar-seal {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  border: 2px solid rgba(255,255,255,.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; flex-shrink: 0;
+}
+.topbar-title {
+  font-family: 'Lora', serif;
+  font-size: 1.05rem;
+  color: #fff;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+.topbar-title small {
+  display: block;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .62rem; font-style: normal;
+  color: rgba(255,255,255,.6);
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.topbar-gap { flex: 1; }
+.topbar-date {
+  font-size: .72rem;
+  color: rgba(255,255,255,.7);
+  background: rgba(255,255,255,.1);
+  border-radius: 20px;
+  padding: 4px 12px;
+  display: none;
+}
+@media (min-width: 600px) { .topbar-date { display: block; } }
+
+.user-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 30px;
+  padding: 4px 12px 4px 5px;
+}
+.user-av {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--amber);
+  color: #fff; font-size: .72rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.user-info { line-height: 1.2; }
+.user-info .uname { font-size: .78rem; color: #fff; font-weight: 600; }
+.user-info .urole { font-size: .62rem; color: rgba(255,255,255,.6); }
+
+.btn-out {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 7px;
+  color: rgba(255,255,255,.8);
+  font-size: .72rem; font-weight: 500;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background .2s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.btn-out:hover { background: rgba(255,255,255,.2); color: #fff; }
+
+/* ── Date Selector (Month + Day) ── */
+.date-selector {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 10px;
+  padding: 4px 10px;
+  flex-shrink: 0;
+}
+.date-selector label {
+  font-size: .62rem;
+  color: rgba(255,255,255,.6);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.date-selector select {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 1px 14px 1px 2px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(255,255,255,0.6)'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+}
+.date-selector select option {
+  background: var(--teal);
+  color: #fff;
+}
+.date-sep {
+  color: rgba(255,255,255,.4);
+  font-size: .8rem;
+  font-weight: 300;
+}
+@media (max-width: 600px) {
+  .date-selector label { display: none; }
+  .date-selector { padding: 4px 8px; }
+}
+
+/* ── Class Tabs Row ── */
+.class-tabs-wrap {
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  padding: 0 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.class-tabs-wrap::-webkit-scrollbar { display: none; }
+
+.class-tabs {
+  display: flex; gap: 2px;
+  min-width: max-content;
+}
+.ctab {
+  padding: 14px 20px;
+  font-size: .82rem; font-weight: 600;
+  color: var(--ink3);
+  border: none; border-bottom: 3px solid transparent;
+  background: none; cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: color .2s, border-color .2s;
+  white-space: nowrap;
+  position: relative; bottom: -2px;
+}
+.ctab:hover { color: var(--teal); }
+.ctab.on { color: var(--teal); border-bottom-color: var(--teal); }
+
+/* ── Page Body ── */
+.page-body {
+  flex: 1; padding: 28px 24px;
+  max-width: 1200px; width: 100%; margin: 0 auto;
+}
+
+/* Class Panel */
+.cpanel { display: none; }
+.cpanel.on { display: block; animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Class hero */
+.class-hero {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 22px;
+  padding: 18px 22px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.class-num-badge {
+  width: 56px; height: 56px; flex-shrink: 0;
+  background: var(--teal);
+  border-radius: var(--radius-sm);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: #fff;
+}
+.class-num-badge .num { font-family: 'Lora', serif; font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.class-num-badge .lbl { font-size: .55rem; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.class-hero-text h2 { font-family: 'Lora', serif; font-size: 1.3rem; color: var(--ink); }
+.class-hero-text p  { font-size: .76rem; color: var(--ink3); margin-top: 3px; }
+
+/* Section Tabs (A/B) */
+.sec-tabs {
+  display: flex; gap: 6px; margin-bottom: 20px;
+}
+.stab {
+  padding: 8px 24px;
+  font-size: .82rem; font-weight: 600;
+  border: 1.5px solid var(--border);
+  border-radius: 30px;
+  background: var(--surface); color: var(--ink3);
+  cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all .18s;
+}
+.stab:hover { border-color: var(--teal); color: var(--teal); }
+.stab.on {
+  background: var(--teal); border-color: var(--teal);
+  color: #fff; box-shadow: 0 2px 10px rgba(26,95,90,.25);
+}
+
+/* Section content */
+.scontent { display: none; }
+.scontent.on { display: block; }
+
+/* Subject Pills */
+.subj-pills {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px;
+}
+.spill {
+  padding: 7px 18px;
+  font-size: .78rem; font-weight: 600;
+  border: 1.5px solid var(--border);
+  border-radius: 30px;
+  background: var(--surface); color: var(--ink3);
+  cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all .18s;
+  display: flex; align-items: center; gap: 6px;
+}
+.spill:hover { border-color: var(--border2); color: var(--ink); }
+.spill.on {
+  color: #fff; border-color: transparent;
+  box-shadow: 0 2px 12px rgba(0,0,0,.15);
+}
+.spill[data-s="Mathematics"].on  { background: #2e5fa3; }
+.spill[data-s="Science"].on      { background: #3d8b5f; }
+.spill[data-s="English"].on      { background: #b5440d; }
+.spill[data-s="Hindi"].on        { background: #7c4a9e; }
+.spill[data-s="Sanskrit"].on     { background: #b07830; }
+.spill[data-s="Social Science"].on { background: #b03060; }
+.spill[data-s="Computer"].on     { background: #1a7f8e; }
+
+/* Subject panel */
+.subjpanel { display: none; }
+.subjpanel.on { display: block; animation: fadeIn .2s ease; }
+
+/* Teacher info bar */
+.teacher-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  margin-bottom: 16px;
+  flex-wrap: wrap; gap: 12px;
+}
+.teacher-info {
+  display: flex; align-items: center; gap: 10px;
+}
+.teacher-av {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--teal-x);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+.teacher-name { font-size: .88rem; font-weight: 600; color: var(--ink); }
+.teacher-subj { font-size: .7rem; color: var(--ink3); margin-top: 1px; }
+
+.stats-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font-size: .72rem; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px;
+}
+.chip-done { background: var(--sage-l);  color: var(--sage); }
+.chip-miss { background: var(--rose-l);  color: var(--rose); }
+.chip-abs  { background: var(--bg2);     color: var(--ink3); }
+
+/* Action bar */
+.action-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.abn {
+  padding: 8px 16px;
+  font-size: .76rem; font-weight: 600;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--ink3);
+  cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all .17s;
+  display: flex; align-items: center; gap: 5px;
+}
+.abn:hover { background: var(--bg2); color: var(--ink); border-color: var(--border2); }
+.abn.save {
+  background: var(--teal); border-color: var(--teal);
+  color: #fff; box-shadow: 0 2px 12px rgba(26,95,90,.25);
+}
+.abn.save:hover { background: var(--teal-l); }
+.abn.done-all { border-color: rgba(90,138,95,.4); color: var(--sage); }
+.abn.done-all:hover { background: var(--sage-l); border-color: var(--sage); }
+.abn.miss-all { border-color: rgba(192,57,43,.35); color: var(--rose); }
+.abn.miss-all:hover { background: var(--rose-l); border-color: var(--rose); }
+
+/* Students Grid */
+.students-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 10px;
+}
+
+/* Student Card */
+.scard {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 13px 12px;
+  transition: border-color .2s, box-shadow .2s, transform .15s;
+  position: relative;
+}
+.scard:hover {
+  border-color: var(--border2);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+.scard.s-done {
+  border-color: rgba(90,138,95,.45);
+  background: linear-gradient(135deg, #fff 60%, #f0f7f1);
+}
+.scard.s-miss {
+  border-color: rgba(192,57,43,.4);
+  background: linear-gradient(135deg, #fff 60%, #fdf2f1);
+}
+.scard.s-abs {
+  border-color: var(--border);
+  background: var(--bg);
+  opacity: .72;
+}
+
+.scard-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.scard-num {
+  font-size: .62rem; font-weight: 700;
+  color: var(--ink3); letter-spacing: .04em;
+}
+.scard-icon { font-size: .95rem; line-height: 1; min-width: 16px; text-align: right; }
+
+.scard-input {
+  width: 100%;
+  border: none; border-bottom: 1.5px solid var(--border);
+  padding: 2px 0 6px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .84rem; font-weight: 500;
+  color: var(--ink); background: transparent;
+  outline: none;
+  transition: border-color .2s;
+  margin-bottom: 11px;
+}
+.scard-input:focus { border-color: var(--teal); }
+.scard-input::placeholder { color: var(--ink3); font-weight: 400; opacity: .55; }
+
+.scard-btns {
+  display: flex; gap: 5px;
+}
+.sbtn {
+  flex: 1;
+  border-radius: 7px;
+  padding: 5px 3px;
+  font-size: .68rem; font-weight: 700;
+  border: 1.5px solid;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all .15s;
+  text-align: center; letter-spacing: .02em;
+}
+.sbtn-d { border-color: rgba(90,138,95,.35); color: var(--sage); background: transparent; }
+.sbtn-d:hover, .sbtn-d.on { background: var(--sage); color: #fff; border-color: var(--sage); }
+.sbtn-m { border-color: rgba(192,57,43,.35); color: var(--rose); background: transparent; }
+.sbtn-m:hover, .sbtn-m.on { background: var(--rose); color: #fff; border-color: var(--rose); }
+.sbtn-a { border-color: var(--border); color: var(--ink3); background: transparent; }
+.sbtn-a:hover, .sbtn-a.on { background: var(--ink3); color: #fff; border-color: var(--ink3); }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  background: #1c2e1c;
+  border: 1.5px solid rgba(90,138,95,.4);
+  border-radius: var(--radius-sm);
+  color: #7ecb8e;
+  font-size: .82rem; font-weight: 600;
+  padding: 11px 18px;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(60px); opacity: 0;
+  transition: all .35s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── Responsive ── */
+@media (max-width: 540px) {
+  .page-body { padding: 16px 12px; }
+  .students-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+  .class-hero { padding: 14px 16px; }
+  .login-card { padding: 26px 18px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-header">
+      <div class="school-seal">🏫</div>
+      <h1>Bellmont High School</h1>
+      <p>Churu, Rajasthan &nbsp;·&nbsp; Staff Portal</p>
+    </div>
+    <div class="login-card">
+      <h2>Sign In</h2>
+      <div class="field">
+        <label>Staff Login ID</label>
+        <input id="lUser" type="text" placeholder="e.g. sarala" autocomplete="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="lPass" type="password" placeholder="Enter your password">
+      </div>
+      <button class="btn-primary" id="loginBtn">Sign In →</button>
+      <div class="login-err" id="lErr"></div>
+      <div class="hint-box">
+        <strong>Quick login hints:</strong><br>
+        Director: <code>avinash.nehra</code> / <code>director123</code><br>
+        Principal: <code>neetu.nehra</code> / <code>principal123</code><br>
+        Admin: <code>admin</code> / <code>admin@bhs123</code><br>
+        Admin 2: <code>admin2</code> / <code>admin2@bhs123</code><br>
+        Computer: <code>computer.teacher</code> / <code>computer123</code><br>
+        Any teacher: <code>sarala</code>, <code>anjana</code>, <code>poonam</code> / <code>[name]123</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="app">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-seal">🏫</div>
+    <div class="topbar-title">
+      Bellmont High School
+      <small>Homework Tracker · Churu</small>
+    </div>
+    <div class="topbar-gap"></div>
+    <div class="topbar-date" id="tDate"></div>
+
+    <!-- Month + Day Selector -->
+    <div class="date-selector">
+      <label>Month</label>
+      <select id="selMonth" onchange="onDateChange()">
+        <option value="01">Jan</option>
+        <option value="02">Feb</option>
+        <option value="03">Mar</option>
+        <option value="04">Apr</option>
+        <option value="05">May</option>
+        <option value="06">Jun</option>
+        <option value="07">Jul</option>
+        <option value="08">Aug</option>
+        <option value="09">Sep</option>
+        <option value="10">Oct</option>
+        <option value="11">Nov</option>
+        <option value="12">Dec</option>
+      </select>
+      <span class="date-sep">·</span>
+      <label>Day</label>
+      <select id="selDay" onchange="onDateChange()"></select>
+    </div>
+
+    <div class="user-chip">
+      <div class="user-av" id="uAv">A</div>
+      <div class="user-info">
+        <div class="uname" id="uName">Staff</div>
+        <div class="urole" id="uRole">Teacher</div>
+      </div>
+    </div>
+    <button class="btn-out" onclick="logout()">Sign Out</button>
+  </header>
+
+  <!-- Class Tabs -->
+  <div class="class-tabs-wrap">
+    <div class="class-tabs" id="classTabs"></div>
+  </div>
+
+  <!-- Page Body -->
+  <div class="page-body" id="pageBody"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ Progress saved</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   CONFIGURATION
+═══════════════════════════════════════════ */
+
+// Staff: each has pw, name, role, and allowedSubjects (null = all access)
+const STAFF = {
+  "avinash.nehra":    { pw:"director123",   name:"Mr Avinash Nehra",   role:"Director",                  allowedSubjects: null },
+  "neetu.nehra":      { pw:"principal123",  name:"Mrs Neetu Nehra",    role:"Principal",                 allowedSubjects: null },
+  "admin":            { pw:"admin@bhs123",  name:"Administrator",      role:"Admin – Full Access",        allowedSubjects: null },
+  "admin2":           { pw:"admin2@bhs123", name:"Administrator 2",    role:"Admin – Full Access",        allowedSubjects: null },
+  "sarala":           { pw:"sarala123",     name:"Mrs Sarala",          role:"Mathematics Teacher",       allowedSubjects: ["Mathematics"] },
+  "arun.jangir":      { pw:"arun123",       name:"Mr Arun Jangir",      role:"English Teacher",           allowedSubjects: ["English"] },
+  "saleem.qureshi":   { pw:"saleem123",     name:"Mr Saleem Qureshi",   role:"Science Teacher",           allowedSubjects: ["Science"] },
+  "computer.teacher": { pw:"computer123",   name:"Computer Teacher",    role:"Computer Teacher",          allowedSubjects: ["Computer"] },
+  "anjana":           { pw:"anjana123",     name:"Mrs Anjana",          role:"Hindi & Sanskrit Teacher",  allowedSubjects: ["Hindi", "Sanskrit"] },
+  "poonam":           { pw:"poonam123",     name:"Mrs Poonam",          role:"Social Science Teacher",    allowedSubjects: ["Social Science"] },
+};
+
+// Subject display info — Computer has no teacher name shown
+const SUBJECT_META = {
+  "Mathematics":    { emoji:"📐", teacher:"Mrs Sarala" },
+  "Science":        { emoji:"🔬", teacher:"Mr Saleem Qureshi" },
+  "English":        { emoji:"📖", teacher:"Mr Arun Jangir" },
+  "Hindi":          { emoji:"🪔", teacher:"Mrs Anjana" },
+  "Sanskrit":       { emoji:"📜", teacher:"Mrs Anjana" },
+  "Social Science": { emoji:"🌍", teacher:"Mrs Poonam" },
+  "Computer":       { emoji:"💻", teacher:null }, // teacher assigned separately
+};
+
+const ROMANS = ['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+
+function allSubjects(n) {
+  const base = ["Mathematics","Science","English","Hindi","Social Science","Computer"];
+  if (n >= 3) base.splice(4, 0, "Sanskrit");
+  return base;
+}
+
+// Returns only subjects the current user can see
+function visibleSubjects(n) {
+  const all = allSubjects(n);
+  if (!CU || !CU.allowedSubjects) return all;       // admin/director/principal → all
+  return all.filter(s => CU.allowedSubjects.includes(s));
+}
+
+const CLASSES = Array.from({length:10}, (_,i) => ({
+  n: i+1,
+  id: `c${i+1}`,
+  label: `Class ${i+1}`,
+  secs: i < 5 ? ['A','B'] : ['']
+}));
+
+/* ═══════════════════════════════════════════
+   STORAGE
+═══════════════════════════════════════════ */
+// Active month/day for storage (set after login)
+let ACTIVE_MONTH = '01';
+let ACTIVE_DAY   = '01';
+
+const key = (cls,sec,sub) => `bhs2_${ACTIVE_MONTH}_${ACTIVE_DAY}_${cls}_${sec||'X'}_${sub}`;
+const blankRoster = () => Array.from({length:40}, () => ({name:'', status:''}));
+
+function loadR(cls,sec,sub) {
+  try { const r = localStorage.getItem(key(cls,sec,sub)); if(r) return JSON.parse(r); } catch(e){}
+  return blankRoster();
+}
+function saveR(cls,sec,sub,data) { localStorage.setItem(key(cls,sec,sub), JSON.stringify(data)); }
+
+/* ═══════════════════════════════════════════
+   AUTH
+═══════════════════════════════════════════ */
+let CU = null;
+
+function login() {
+  const uid = document.getElementById('lUser').value.trim().toLowerCase();
+  const pw  = document.getElementById('lPass').value;
+  const s   = STAFF[uid];
+  if (!s || s.pw !== pw) {
+    document.getElementById('lErr').textContent = '⚠ Incorrect credentials. Please try again.';
+    document.getElementById('lPass').value = '';
+    return;
+  }
+  CU = {id: uid, ...s};
+  localStorage.setItem('bhs2_sess', JSON.stringify(CU));
+  document.getElementById('lErr').textContent = '';
+  goApp();
+}
+
+function logout() {
+  localStorage.removeItem('bhs2_sess');
+  CU = null;
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('loginScreen').classList.remove('gone');
+  document.getElementById('lUser').value = '';
+  document.getElementById('lPass').value = '';
+}
+
+function goApp() {
+  document.getElementById('loginScreen').classList.add('gone');
+  document.getElementById('app').classList.add('on');
+  const initials = CU.name.split(' ').filter((_,i)=>i>0).map(w=>w[0]).slice(0,2).join('') || 'S';
+  document.getElementById('uAv').textContent   = initials;
+  document.getElementById('uName').textContent = CU.name;
+  document.getElementById('uRole').textContent = CU.role;
+  document.getElementById('tDate').textContent = new Date().toLocaleDateString('en-IN',
+    {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+
+  // Init month/day to today
+  const today = new Date();
+  const mm = String(today.getMonth()+1).padStart(2,'0');
+  const dd = String(today.getDate()).padStart(2,'0');
+  document.getElementById('selMonth').value = mm;
+  ACTIVE_MONTH = mm;
+  populateDays(mm, dd);
+
+  buildApp();
+}
+
+/* Days per month (non-leap logic; Feb shows 28 by default) */
+const DAYS_IN_MONTH = [0,31,28,31,30,31,30,31,31,30,31,30,31];
+
+function populateDays(month, selectDay) {
+  const sel = document.getElementById('selDay');
+  const m = parseInt(month,10);
+  // Feb: check current year for leap
+  let days = DAYS_IN_MONTH[m];
+  if (m === 2) {
+    const yr = new Date().getFullYear();
+    if ((yr%4===0 && yr%100!==0) || yr%400===0) days = 29;
+  }
+  sel.innerHTML = '';
+  for (let d = 1; d <= days; d++) {
+    const opt = document.createElement('option');
+    opt.value = String(d).padStart(2,'0');
+    opt.textContent = String(d).padStart(2,'0');
+    sel.appendChild(opt);
+  }
+  // Clamp selectDay within valid range
+  const clampDay = Math.min(parseInt(selectDay||1,10), days);
+  sel.value = String(clampDay).padStart(2,'0');
+  ACTIVE_DAY = sel.value;
+}
+
+function onDateChange() {
+  const month = document.getElementById('selMonth').value;
+  const prevDay = document.getElementById('selDay').value;
+  // If month changed, repopulate days (keep day if valid)
+  if (month !== ACTIVE_MONTH) {
+    populateDays(month, prevDay);
+    ACTIVE_MONTH = month;
+  } else {
+    ACTIVE_DAY = document.getElementById('selDay').value;
+  }
+  // Rebuild panels to load data for new date
+  buildPanels();
+  setClass(activeClass, false);
+  toast(`Switched to ${document.getElementById('selMonth').options[parseInt(ACTIVE_MONTH)-1].text} ${parseInt(ACTIVE_DAY)}`);
+}
+
+/* ═══════════════════════════════════════════
+   BUILD APP
+═══════════════════════════════════════════ */
+let activeClass = CLASSES[0].id;
+
+function buildApp() {
+  buildClassTabs();
+  buildPanels();
+  setClass(activeClass, false);
+}
+
+function buildClassTabs() {
+  const tabs = document.getElementById('classTabs');
+  tabs.innerHTML = '';
+  CLASSES.forEach(cls => {
+    const b = document.createElement('button');
+    b.className = 'ctab';
+    b.id = `ct_${cls.id}`;
+    b.textContent = cls.label;
+    b.onclick = () => setClass(cls.id);
+    tabs.appendChild(b);
+  });
+}
+
+function setClass(id, animate=true) {
+  activeClass = id;
+  document.querySelectorAll('.ctab').forEach(t => t.classList.toggle('on', t.id===`ct_${id}`));
+  document.querySelectorAll('.cpanel').forEach(p => {
+    const was = p.classList.contains('on');
+    p.classList.toggle('on', p.id===`cp_${id}`);
+    if (!was && p.classList.contains('on')) p.style.animation = animate ? '' : 'none';
+  });
+}
+
+function buildPanels() {
+  const body = document.getElementById('pageBody');
+  body.innerHTML = '';
+
+  CLASSES.forEach(cls => {
+    const panel = document.createElement('div');
+    panel.className = 'cpanel';
+    panel.id = `cp_${cls.id}`;
+
+    const visSubjs = visibleSubjects(cls.n);
+
+    // ── Access denied for this whole class? (teacher has no subjects here) ──
+    if (visSubjs.length === 0) {
+      panel.innerHTML = `
+        <div class="access-denied">
+          <div class="ad-icon">🔒</div>
+          <div class="ad-title">Access Restricted</div>
+          <div class="ad-msg">You do not have permission to view any subjects in ${cls.label}.<br>Please contact the Director or Principal.</div>
+        </div>`;
+      body.appendChild(panel);
+      return;
+    }
+
+    // ── Class hero ──
+    const isAdmin = !CU.allowedSubjects;
+    panel.innerHTML = `
+      <div class="class-hero">
+        <div class="class-num-badge">
+          <div class="num">${ROMANS[cls.n]}</div>
+          <div class="lbl">Class</div>
+        </div>
+        <div class="class-hero-text">
+          <h2>${cls.label}</h2>
+          <p>${cls.secs.filter(s=>s).length > 1 ? 'Section A &amp; Section B' : 'Single Section'}
+             &nbsp;·&nbsp; ${visSubjs.length} Subject${visSubjs.length>1?'s':''} accessible
+             &nbsp;·&nbsp; 40 Students per section</p>
+        </div>
+        ${isAdmin ? '<div class="admin-badge">🛡 Full Access</div>' : ''}
+      </div>
+    `;
+
+    // ── Section tabs (A/B) ──
+    if (cls.secs.filter(s=>s).length > 1) {
+      const stabs = document.createElement('div');
+      stabs.className = 'sec-tabs';
+      cls.secs.forEach((sec, si) => {
+        const b = document.createElement('button');
+        b.className = 'stab' + (si===0?' on':'');
+        b.id = `stab_${cls.id}_${sec}`;
+        b.textContent = `Section ${sec}`;
+        b.onclick = () => setSection(cls.id, sec, cls.secs);
+        stabs.appendChild(b);
+      });
+      panel.appendChild(stabs);
+    }
+
+    // ── Section contents ──
+    cls.secs.forEach((sec, si) => {
+      const sc = document.createElement('div');
+      sc.className = 'scontent' + (si===0?' on':'');
+      sc.id = `sc_${cls.id}_${sec}`;
+
+      // Subject pills — only visible subjects
+      const pills = document.createElement('div');
+      pills.className = 'subj-pills';
+      visSubjs.forEach((sub, sji) => {
+        const b = document.createElement('button');
+        b.className = 'spill' + (sji===0?' on':'');
+        b.id = `pill_${cls.id}_${sec}_${esc(sub)}`;
+        b.setAttribute('data-s', sub);
+        const m = SUBJECT_META[sub] || {};
+        b.innerHTML = `${m.emoji||'📚'} ${sub}`;
+        b.onclick = () => setSubject(cls.id, sec, sub, visSubjs);
+        pills.appendChild(b);
+      });
+      sc.appendChild(pills);
+
+      // Subject panels — only visible subjects
+      visSubjs.forEach((sub, sji) => {
+        sc.appendChild(buildSubjPanel(cls.id, cls.n, sec, sub, sji===0));
+      });
+
+      panel.appendChild(sc);
+    });
+
+    body.appendChild(panel);
+  });
+}
+
+function setSection(clsId, sec, secs) {
+  secs.forEach(s => {
+    const tab = document.getElementById(`stab_${clsId}_${s}`);
+    const cnt = document.getElementById(`sc_${clsId}_${s}`);
+    if(tab) tab.classList.toggle('on', s===sec);
+    if(cnt) cnt.classList.toggle('on', s===sec);
+  });
+}
+
+function setSubject(clsId, sec, sub, visSubjs) {
+  visSubjs.forEach(s => {
+    const p = document.getElementById(`pill_${clsId}_${sec}_${esc(s)}`);
+    const v = document.getElementById(`sp_${clsId}_${sec}_${esc(s)}`);
+    if(p) p.classList.toggle('on', s===sub);
+    if(v) v.classList.toggle('on', s===sub);
+  });
+}
+
+function buildSubjPanel(clsId, classN, sec, sub, isFirst) {
+  const div = document.createElement('div');
+  div.className = 'subjpanel' + (isFirst?' on':'');
+  div.id = `sp_${clsId}_${sec}_${esc(sub)}`;
+
+  const meta    = SUBJECT_META[sub] || {emoji:'📚', teacher:null};
+  const roster  = loadR(clsId, sec, sub);
+  const secLabel = sec ? `Section ${sec} · ` : '';
+
+  // Teacher line — hide name for Computer
+  const teacherLine = meta.teacher
+    ? `<div class="teacher-name">${meta.teacher}</div>
+       <div class="teacher-subj">${sub} &nbsp;·&nbsp; ${secLabel}${clsId.replace('c','Class ')}</div>`
+    : `<div class="teacher-name">${sub}</div>
+       <div class="teacher-subj">${secLabel}${clsId.replace('c','Class ')}</div>`;
+
+  div.innerHTML = `
+    <div class="teacher-bar">
+      <div class="teacher-info">
+        <div class="teacher-av">${meta.emoji}</div>
+        <div>${teacherLine}</div>
+      </div>
+      <div class="stats-chips">
+        <span class="chip chip-done" id="cd_${clsId}_${sec}_${esc(sub)}">✓ 0 done</span>
+        <span class="chip chip-miss" id="cm_${clsId}_${sec}_${esc(sub)}">✗ 0 missed</span>
+        <span class="chip chip-abs"  id="ca_${clsId}_${sec}_${esc(sub)}">— 0 absent</span>
+      </div>
+    </div>
+    <div class="action-bar">
+      <button class="abn done-all" onclick="markAll('${clsId}','${sec}','${sub}','done')">✓ All Done</button>
+      <button class="abn miss-all" onclick="markAll('${clsId}','${sec}','${sub}','miss')">✗ All Missed</button>
+      <button class="abn" onclick="clearStat('${clsId}','${sec}','${sub}')">↺ Clear Status</button>
+      <button class="abn save" onclick="saveAll('${clsId}','${sec}','${sub}')">💾 Save</button>
+    </div>
+    <div class="students-grid" id="grid_${clsId}_${sec}_${esc(sub)}"></div>
+  `;
+
+  requestAnimationFrame(() => {
+    renderGrid(clsId, sec, sub, roster);
+    refreshStats(clsId, sec, sub);
+  });
+
+  return div;
+}
+
+function renderGrid(clsId, sec, sub, roster) {
+  const grid = document.getElementById(`grid_${clsId}_${sec}_${esc(sub)}`);
+  if (!grid) return;
+  grid.innerHTML = '';
+  roster.forEach((st, idx) => grid.appendChild(makeCard(clsId, sec, sub, idx, st)));
+}
+
+function makeCard(clsId, sec, sub, idx, st) {
+  const card = document.createElement('div');
+  card.className = `scard${st.status ? ' s-'+st.status : ''}`;
+  card.id = `card_${clsId}_${sec}_${esc(sub)}_${idx}`;
+  const icons = {done:'✅', miss:'❌', abs:'—', '':''};
+  const sel = s => st.status===s ? ' on' : '';
+  card.innerHTML = `
+    <div class="scard-top">
+      <span class="scard-num">No. ${idx+1}</span>
+      <span class="scard-icon" id="ico_${clsId}_${sec}_${esc(sub)}_${idx}">${icons[st.status]||''}</span>
+    </div>
+    <input class="scard-input"
+      id="inp_${clsId}_${sec}_${esc(sub)}_${idx}"
+      placeholder="Student name…"
+      value="${htmlEsc(st.name)}"
+      oninput="onInput('${clsId}','${sec}','${sub}',${idx},this.value)">
+    <div class="scard-btns">
+      <button class="sbtn sbtn-d${sel('done')}" onclick="setStatus('${clsId}','${sec}','${sub}',${idx},'done')">✓</button>
+      <button class="sbtn sbtn-m${sel('miss')}" onclick="setStatus('${clsId}','${sec}','${sub}',${idx},'miss')">✗</button>
+      <button class="sbtn sbtn-a${sel('abs')}"  onclick="setStatus('${clsId}','${sec}','${sub}',${idx},'abs')">—</button>
+    </div>
+  `;
+  return card;
+}
+
+/* ═══════════════════════════════════════════
+   INTERACTIONS
+═══════════════════════════════════════════ */
+function onInput(clsId, sec, sub, idx, val) {
+  const roster = loadR(clsId, sec, sub);
+  roster[idx].name = val;
+  saveR(clsId, sec, sub, roster);
+}
+
+function setStatus(clsId, sec, sub, idx, status) {
+  const roster = loadR(clsId, sec, sub);
+  roster[idx].status = roster[idx].status === status ? '' : status;
+  saveR(clsId, sec, sub, roster);
+  const card = document.getElementById(`card_${clsId}_${sec}_${esc(sub)}_${idx}`);
+  const icons = {done:'✅', miss:'❌', abs:'—', '':''};
+  if (card) {
+    card.className = `scard${roster[idx].status ? ' s-'+roster[idx].status : ''}`;
+    card.querySelectorAll('.sbtn').forEach(b => b.classList.remove('on'));
+    const map = {done:0, miss:1, abs:2};
+    if (roster[idx].status) {
+      const btns = card.querySelectorAll('.sbtn');
+      if (btns[map[roster[idx].status]]) btns[map[roster[idx].status]].classList.add('on');
+    }
+    const ico = document.getElementById(`ico_${clsId}_${sec}_${esc(sub)}_${idx}`);
+    if (ico) ico.textContent = icons[roster[idx].status]||'';
+  }
+  refreshStats(clsId, sec, sub);
+}
+
+function refreshStats(clsId, sec, sub) {
+  const roster = loadR(clsId, sec, sub);
+  const done = roster.filter(s=>s.status==='done').length;
+  const miss = roster.filter(s=>s.status==='miss').length;
+  const abs  = roster.filter(s=>s.status==='abs').length;
+  const sid  = `${clsId}_${sec}_${esc(sub)}`;
+  const d = document.getElementById(`cd_${sid}`);
+  const m = document.getElementById(`cm_${sid}`);
+  const a = document.getElementById(`ca_${sid}`);
+  if(d) d.textContent = `✓ ${done} done`;
+  if(m) m.textContent = `✗ ${miss} missed`;
+  if(a) a.textContent = `— ${abs} absent`;
+}
+
+function markAll(clsId, sec, sub, status) {
+  const roster = loadR(clsId, sec, sub);
+  roster.forEach(s => { if(s.name.trim()) s.status = status; });
+  saveR(clsId, sec, sub, roster);
+  renderGrid(clsId, sec, sub, roster);
+  refreshStats(clsId, sec, sub);
+  toast('All named students marked!');
+}
+
+function clearStat(clsId, sec, sub) {
+  const roster = loadR(clsId, sec, sub);
+  roster.forEach(s => s.status = '');
+  saveR(clsId, sec, sub, roster);
+  renderGrid(clsId, sec, sub, roster);
+  refreshStats(clsId, sec, sub);
+}
+
+function saveAll(clsId, sec, sub) {
+  toast('Progress saved successfully!');
+}
+
+/* ═══════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════ */
+function esc(s)     { return s.replace(/\s+/g,'_'); }
+function htmlEsc(s) { return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<span>✓</span> ${msg}`;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    const s = localStorage.getItem('bhs2_sess');
+    if (s) { CU = JSON.parse(s); goApp(); return; }
+  } catch(e) {}
+  document.getElementById('lPass').addEventListener('keydown', e => { if(e.key==='Enter') login(); });
+  document.getElementById('lUser').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('lPass').focus(); });
+  document.getElementById('loginBtn').addEventListener('click', login);
+});
+</script>
+</body>
+</html>
